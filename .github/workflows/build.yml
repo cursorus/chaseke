@@ -27,6 +27,15 @@ jobs:
         run: |
           export THEOS=$HOME/theos
           make package FINALPACKAGE=1
+      - name: Build dump15 (iOS 15 rootless)
+        run: |
+          export THEOS=$HOME/theos
+          if [ -d dump15 ]; then
+            cd dump15
+            sed -i '' "s/^Version:.*/Version: 0.0.${{ github.run_number }}/" control
+            make package FINALPACKAGE=1
+            cp packages/*.deb ../packages/
+          fi
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
