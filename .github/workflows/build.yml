@@ -15,7 +15,7 @@ jobs:
       - name: Font
         run: |
           mkdir -p layout/Library/Chaseke
-          cp tall.ttf layout/Library/Chaseke/
+          if [ -f tall.ttf ]; then cp tall.ttf layout/Library/Chaseke/; fi
       - name: Deps
         run: brew install ldid dpkg
       - name: Theos
@@ -27,6 +27,18 @@ jobs:
         run: |
           export THEOS=$HOME/theos
           make package FINALPACKAGE=1
+      - name: Build Chaseke iOS 15 (rootless)
+        run: |
+          export THEOS=$HOME/theos
+          if [ -d chaseke15 ]; then
+            mkdir -p build15
+            cp -R Tweak.x Chaseke.plist layout build15/
+            cp chaseke15/Makefile chaseke15/control build15/
+            cd build15
+            sed -i '' "s/^Version:.*/Version: 0.1.${{ github.run_number }}/" control
+            make package FINALPACKAGE=1
+            cp packages/*.deb ../packages/
+          fi
       - name: Build dump15 (iOS 15 rootless)
         run: |
           export THEOS=$HOME/theos
